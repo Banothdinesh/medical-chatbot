@@ -1,9 +1,19 @@
 import os
 import requests
+import openai
 import lancedb
+from dotenv import load_dotenv
 from pathlib import Path
 
 from sentence_transformers import SentenceTransformer
+
+# Load environment variables from local .env if present
+base_dir = Path(__file__).resolve().parent
+load_dotenv(base_dir / ".env")
+
+OPENAI_API_KEY = os.getenv("OPENAI_API_KEY")
+LOCAL_LLM_URL = os.getenv("LOCAL_LLM_URL", "http://localhost:11434")
+USE_LOCAL_LLM = os.getenv("USE_LOCAL_LLM", "true").lower() in ("1", "true", "yes")
 
 # Load embedding model
 embed_model = SentenceTransformer(
@@ -12,7 +22,6 @@ embed_model = SentenceTransformer(
 
 # Connect LanceDB using a path relative to this file so the app works
 # when run from the project root or other working directories.
-base_dir = Path(__file__).resolve().parent
 db_path = base_dir / "datadb" / "lancedb"
 
 try:
@@ -82,16 +91,36 @@ Question:
 Answer:
 """
 
-    response = requests.post(
-        "http://localhost:11434/api/generate",
-        json={
-            "model": "phi3:mini",
-            "prompt": prompt,
-            "stream": False
-        }
-    )
+    if USE_LOCAL_LLM:
+        try:
+            response = requests.post(
+                f"{LOCAL_LLM_URL}/api/generate",
+                json={
+                    "model": "phi3:mini",
+                    "prompt": prompt,
+                    "stream": False
+                },
+                timeout=10,
+            )
+            response.raise_for_status()
+            return response.json().get("response", "I couldn't get a response from the local model.")
+        except Exception:
+            pass
 
-    return response.json()["response"]
+    if OPENAI_API_KEY:
+        openai.api_key = OPENAI_API_KEY
+        completion = openai.Completion.create(
+            model="text-davinci-003",
+            prompt=prompt,
+            max_tokens=300,
+            temperature=0.0,
+        )
+        return completion.choices[0].text.strip()
+
+    return (
+        "I cannot answer because no LLM is available. "
+        "Set OPENAI_API_KEY in .env or start a local LLM server at localhost:11434."
+    )
 
 
 

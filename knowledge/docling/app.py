@@ -42,10 +42,20 @@ if question:
 
         context = build_context(results)
 
-        answer = ask_llm(
-            question,
-            context
-        )
+        try:
+            answer = ask_llm(
+                question,
+                context
+            )
+        except Exception as exc:
+            st.error(
+                "LLM call failed. Please make sure your local model server is running "
+                "or set OPENAI_API_KEY in .env."
+            )
+            answer = (
+                "I cannot answer because the LLM call failed. "
+                f"Error: {exc}"
+            )
 
     # Assistant message
     with st.chat_message("assistant"):

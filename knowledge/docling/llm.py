@@ -13,7 +13,7 @@ load_dotenv(base_dir / ".env")
 
 OPENAI_API_KEY = os.getenv("OPENAI_API_KEY")
 LOCAL_LLM_URL = os.getenv("LOCAL_LLM_URL", "http://localhost:11434")
-USE_LOCAL_LLM = os.getenv("USE_LOCAL_LLM", "true").lower() in ("1", "true", "yes")
+USE_LOCAL_LLM = os.getenv("USE_LOCAL_LLM", "false").lower() in ("1", "true", "yes")
 
 # Load embedding model
 embed_model = SentenceTransformer(

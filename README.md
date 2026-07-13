@@ -254,9 +254,9 @@ This project is intended for educational and research purposes only. It should n
 
 ## 👨‍💻 Author
 
-**M.SASIDHAR**
+**B.Dinesh**
 
-- LinkedIn:"https://www.linkedin.com/in/sasidhar-meegada-6b43852a7/"
+- LinkedIn:"https://www.linkedin.com/in/dinesh-banoth/"
 
 ---
 

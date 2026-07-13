@@ -1,0 +1,12 @@
+requests
+ipykernel
+python-dotenv
+openai
+pydantic
+docling
+lancedb
+streamlit
+tiktoken
+pypdf
+sentence_transformers
+streamlit
